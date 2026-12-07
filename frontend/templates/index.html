@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>紫金矿业（601899.SH）本地 AI 做T监控与量化研究平台</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="symbol-tag">601899.SH</span>
+      <h1>紫金矿业本地 AI 做T监控与量化研究平台</h1>
+      <span class="badge badge-local">127.0.0.1 全本地部署｜无券商自动报单</span>
+    </div>
+    <div class="isolation-banner">
+      <span class="lock-pill">长期底仓：700,000.00 元｜绝对锁定（硬隔离）</span>
+      <span id="topDataBadge" class="status-pill status-warn">数据源检测中...</span>
+      <span id="topRiskBadge" class="status-pill status-ok">运行模式：NORMAL</span>
+    </div>
+  </header>
+
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="dashboard">1. 总览 Dashboard</button>
+    <button class="tab-btn" data-tab="signals">2. 实时做T建议与回填</button>
+    <button class="tab-btn" data-tab="charts">3. 多周期图表 (1/5/15/30/60m)</button>
+    <button class="tab-btn" data-tab="ledger">4. 账户与T+1批次库存</button>
+    <button class="tab-btn" data-tab="backtest">5. 分钟级回测中心</button>
+    <button class="tab-btn" data-tab="lab">6. 10万+参数与神经网络实验室</button>
+    <button class="tab-btn" data-tab="datacenter">7. 数据中心与覆盖报告</button>
+    <button class="tab-btn" data-tab="risk">8. 风险与回撤中心</button>
+    <button class="tab-btn" data-tab="logs">9. 交易与审计日志</button>
+    <button class="tab-btn" data-tab="settings">10. 首次向导与系统设置</button>
+  </nav>
+
+  <main class="container">
+    <!-- 1. 总览 Dashboard -->
+    <section id="tab-dashboard" class="tab-pane active">
+      <div class="grid-4">
+        <div class="card">
+          <div class="card-label">30万独立策略账户净值</div>
+          <div id="dashNetEquity" class="card-value">¥300,000.00</div>
+          <div id="dashNetPnl" class="card-sub">扣除全部成本净利润: ¥0.00 (0.00%)</div>
+        </div>
+        <div class="card">
+          <div class="card-label">策略账户可用现金</div>
+          <div id="dashCash" class="card-value">¥150,000.00</div>
+          <div class="card-sub">单次买卖上限: ¥100,000.00（禁止融资/负现金）</div>
+        </div>
+        <div class="card">
+          <div class="card-label">策略股票持仓 & T+1可卖</div>
+          <div id="dashShares" class="card-value">0 股（可卖 0 股）</div>
+          <div id="dashFrozen" class="card-sub">当日T+1买入冻结: 0 股｜市值: ¥0.00</div>
+        </div>
+        <div class="card">
+          <div class="card-label">高水位回撤监控（上限100%）</div>
+          <div id="dashDrawdown" class="card-value">0.00%</div>
+          <div id="dashHwm" class="card-sub">历史净值高水位: ¥300,000.00｜预警线: 20/40/60/80%</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>数据源健康与诚实边界声明</h3>
+          <div id="dashDataHealthBox" class="info-box">正在检查本地与公开行情接口状态...</div>
+          <p class="muted-note">注意：Mac 睡眠、关机或断网时本机无法继续采集行情；公开免费接口不具备交易所级 SLA，任何数据陈旧或冲突将自动进入 <code>WAIT / NO_TRADE</code>。</p>
+        </div>
+        <div class="card">
+          <h3>本机硬件与磁盘预算监控（Intel Mac 16GB / 30GB 预算）</h3>
+          <div id="dashEnvBox" class="info-box">正在读取本机环境诊断...</div>
+          <div class="btn-row">
+            <button class="btn" onclick="refreshAll()">刷新全站状态</button>
+            <button class="btn btn-secondary" onclick="requestBrowserNotifPermission()">授权浏览器通知</button>
+            <button class="btn btn-secondary" onclick="triggerLocalBackup()">一键本地备份账本</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 实时做T建议与回填 -->
+    <section id="tab-signals" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header-row">
+            <h3>最新 1 分钟 AI 辅助做T建议卡片（仅限 601899.SH）</h3>
+            <button class="btn" onclick="evaluateSignalNow()">立即运行1分钟评估</button>
+          </div>
+          <div id="latestSignalCard" class="info-box">点击“立即运行1分钟评估”获取最新多周期做T建议。</div>
+        </div>
+
+        <div class="card">
+          <h3>券商实际成交人工回填（录入后才更新真实策略账本）</h3>
+          <p class="muted-note">重要规则：点击“采纳建议”不会自动修改持仓；请您在券商软件实际成交后，在此回填真实成交价与股数。</p>
+          <form id="manualFillForm" onsubmit="submitManualFill(event)">
+            <div class="form-row">
+              <label>关联信号ID（可选）</label>
+              <input type="text" id="fillSignalId" placeholder="例如 SIG-xxxx" />
+            </div>
+            <div class="form-row">
+              <label>买卖方向</label>
+              <select id="fillSide">
+                <option value="BUY">买入 (BUY - 当日T+1冻结)</option>
+                <option value="SELL">卖出 (SELL - 消耗已解锁库存)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>实际成交价格 (元/股)</label>
+              <input type="number" step="0.01" id="fillPrice" value="24.00" required />
+            </div>
+            <div class="form-row">
+              <label>实际成交股数 (股，单次动作累计≤10万元)</label>
+              <input type="number" step="100" id="fillShares" value="2000" required />
+            </div>
+            <div class="form-row">
+              <label>是否部分成交</label>
+              <select id="fillPartial">
+                <option value="false">全部成交 (FILLED)</option>
+                <option value="true">部分成交 (PARTIAL_FILL)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>备注</label>
+              <input type="text" id="fillNote" placeholder="券商交割单备注" />
+            </div>
+            <button type="submit" class="btn">确认录入实际成交并更新账本</button>
+          </form>
+          <div id="fillResultMsg" class="alert-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 多周期图表 -->
+    <section id="tab-charts" class="tab-pane">
+      <div class="card">
+        <div class="card-header-row">
+          <h3>1 / 5 / 15 / 30 / 60 分钟已完成K线与无未来函数特征监控</h3>
+          <button class="btn" onclick="loadMultiTimeframeBars()">刷新K线与多周期对齐表</button>
+        </div>
+        <p class="muted-note">时序安全承诺：在任意 1 分钟决策时刻 T，5/15/30/60 分钟特征严格只引用收盘时间戳 ≤ T 的已完成高周期K线，绝不泄漏未收盘K线高低收数据。</p>
+        <div id="chartEmptyNotice" class="info-box">正在检查本地K线数据...</div>
+        <canvas id="klineCanvas" width="1050" height="280" style="width:100%;max-height:280px;background:#0f172a;border-radius:6px;display:none;"></canvas>
+        <div class="table-wrap">
+          <table class="data-table" id="barsTable">
+            <thead>
+              <tr>
+                <th>1m收盘时间</th>
+                <th>开/高/低/收</th>
+                <th>成交量(股)</th>
+                <th>1m VWAP偏离</th>
+                <th>1m RSI</th>
+                <th>已收盘5m时间 & 涨跌</th>
+                <th>已收盘15m时间 & 涨跌</th>
+                <th>已收盘60m时间 & 涨跌</th>
+                <th>数据质量标签</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 账户与库存 -->
+    <section id="tab-ledger" class="tab-pane">
+      <div class="card">
+        <h3>70万元长期底仓硬隔离状态 & 30万元做T账户T+1批次账本</h3>
+        <div class="isolation-proof">
+          <strong>底仓隔离审计：</strong> 长期底仓 <code>¥700,000.00</code> 状态为 <code>LOCKED_ISOLATED</code>，不计入策略净值、不计入可卖库存、不允许任何划转调用。
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="lotsTable">
+            <thead>
+              <tr>
+                <th>批次ID</th>
+                <th>来源类型</th>
+                <th>建仓/导入日期</th>
+                <th>T+1解锁日期</th>
+                <th>初始股数</th>
+                <th>已卖股数</th>
+                <th>剩余股数</th>
+                <th>当日可卖状态</th>
+                <th>单位成本(元)</th>
+                <th>买入手续费(元)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 回测中心 -->
+    <section id="tab-backtest" class="tab-pane">
+      <div class="card">
+        <div class="card-header-row">
+          <h3>事件驱动分钟级回测引擎（净佣/全佣双情景 + 2bp/5bp/10bp三档滑点矩阵）</h3>
+          <div class="btn-row">
+            <select id="btCommMode">
+              <option value="net_commission">按净佣计费 (万0.85+最低5元+单独经手费0.00341%)</option>
+              <option value="all_in_commission">按全佣计费 (万0.85+最低5元含经手费/证管费)</option>
+            </select>
+            <select id="btSlipMode">
+              <option value="baseline">基准滑点 (2bp 假设)</option>
+              <option value="conservative" selected>保守滑点 (5bp 假设)</option>
+              <option value="stress">压力滑点 (10bp 假设)</option>
+            </select>
+            <button class="btn" onclick="runBacktest()">运行分钟级回测</button>
+          </div>
+        </div>
+        <div id="backtestReportBox" class="info-box">点击“运行分钟级回测”查看数据覆盖期、信号与成交K线分离验证、正T/反T归因及多情景费用对比表。</div>
+      </div>
+    </section>
+
+    <!-- 6. 训练实验室 -->
+    <section id="tab-lab" class="tab-pane">
+      <div class="card">
+        <div class="card-header-row">
+          <h3>100,000+ 候选参数搜索与 5 分支校准神经网络实验室</h3>
+          <div class="btn-row">
+            <button class="btn" onclick="run100kLab(4)">运行并完成 100,000 组候选搜索 (4×25,000分批断点续跑)</button>
+          </div>
+        </div>
+        <p class="muted-note">诚实报告原则：候选搜索与完整神经网络训练严格区分展示；未满 100,000 组实际完成记录前绝不显示“已完成10万组”。</p>
+        <div id="labProgressBox" class="info-box">点击上方按钮启动可复现 Sobol/LHS 100,000 组参数搜索与蒙特卡洛压力扰动测试。</div>
+      </div>
+    </section>
+
+    <!-- 7. 数据中心 -->
+    <section id="tab-datacenter" class="tab-pane">
+      <div class="card">
+        <h3>本地历史数据归档与 18 年分钟数据覆盖诚实审计</h3>
+        <div id="dataCoverageBox" class="info-box">正在加载数据覆盖报告...</div>
+      </div>
+    </section>
+
+    <!-- 8. 风险中心 -->
+    <section id="tab-risk" class="tab-pane">
+      <div class="card">
+        <h3>策略回撤阶梯预警 (20% / 40% / 60% / 80% / 100% STOP_TRADING) 与安全开关</h3>
+        <p class="muted-note">重要提示：除用户声明的 100% 最大回撤容忍边界与单次 10 万元上限外，其余单日亏损、连续亏损等阈值为系统默认建议值（非用户授权值）。</p>
+        <div class="btn-row">
+          <button class="btn" onclick="setOperatingMode('NORMAL')">恢复 NORMAL 正常模式</button>
+          <button class="btn btn-secondary" onclick="setOperatingMode('PAUSE_NEW_SIGNALS')">暂停新建议 (PAUSE_NEW_SIGNALS)</button>
+          <button class="btn btn-secondary" onclick="setOperatingMode('OBSERVE_ONLY')">仅观察模式 (OBSERVE_ONLY)</button>
+          <button class="btn btn-danger" onclick="setOperatingMode('STOP_TRADING')">紧急停止交易 (STOP_TRADING)</button>
+        </div>
+        <div id="riskDetailBox" class="info-box" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- 9. 交易与审计日志 -->
+    <section id="tab-logs" class="tab-pane">
+      <div class="card">
+        <div class="card-header-row">
+          <h3>不可篡改审计日志与实际成交回填记录</h3>
+          <button class="btn" onclick="loadAuditLogs()">刷新审计日志</button>
+        </div>
+        <div id="auditLogsBox" class="info-box">正在加载审计记录...</div>
+      </div>
+    </section>
+
+    <!-- 10. 首次向导与系统设置 -->
+    <section id="tab-settings" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <h3>30万元独立做T账户——首次启动库存向导</h3>
+          <p class="muted-note">默认估算 6,250 股（150,000 ÷ 24.00）仅供参考，系统不会自动认定为真实持仓。请按实际券商账户录入并确认。</p>
+          <form onsubmit="submitWizard(event)">
+            <div class="form-row">
+              <label>长期底仓锁定金额（只读硬隔离）</label>
+              <input type="text" value="700,000.00 元（绝对锁定，不纳入做T账户）" disabled />
+            </div>
+            <div class="form-row">
+              <label>初始可用现金 (元)</label>
+              <input type="number" step="0.01" id="wizCash" value="150000.00" required />
+            </div>
+            <div class="form-row">
+              <label>实际持仓股数 (股)</label>
+              <input type="number" step="1" id="wizShares" value="6250" required />
+            </div>
+            <div class="form-row">
+              <label>实际持仓成本价 (元/股)</label>
+              <input type="number" step="0.0001" id="wizCost" value="24.00" required />
+            </div>
+            <div class="form-row">
+              <label>今日实际可卖股数 (股，遵守T+1，不可默认全部可卖)</label>
+              <input type="number" step="1" id="wizSellable" value="6250" required />
+            </div>
+            <div class="form-row">
+              <label>核对库存市值参考 (元)</label>
+              <input type="number" step="0.01" id="wizStatedVal" value="150000.00" />
+            </div>
+            <div class="form-row">
+              <label><input type="checkbox" id="wizConfirmDiff" /> 若股数×成本与参考库存金额存在差异，我已核对确认以实际股数×成本为准</label>
+            </div>
+            <button type="submit" class="btn">保存初始库存向导设置</button>
+          </form>
+          <div id="wizResultMsg" class="alert-box"></div>
+        </div>
+
+        <div class="card">
+          <h3>佣金模式与最低5元收费口径设置</h3>
+          <p class="muted-note">用户报价万0.85（最低5元）默认标记为 <code>unverified</code>（未核验是否含规费）。您可随时根据交割单核对切换，防止重复计算经手费（0.00341%）与证管费。</p>
+          <form onsubmit="submitFeeSettings(event)">
+            <div class="form-row">
+              <label>佣金包含模式</label>
+              <select id="setCommMode">
+                <option value="unverified">unverified (未核验 - 报告同时展示净佣与全佣双情景)</option>
+                <option value="net_commission">net_commission (净佣 - 另加收上交所经手费0.00341%)</option>
+                <option value="all_in_commission">all_in_commission (全佣 - 万0.85已含经手费与证管费，不重复加收)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>最低5元佣金计算口径</label>
+              <select id="setFeeGranularity">
+                <option value="per_order">per_order (按单笔委托收费 - 默认)</option>
+                <option value="per_fill">per_fill (按成交回报收费)</option>
+                <option value="per_action">per_action (按策略交易动作汇总)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn">保存费用口径配置</button>
+          </form>
+          <div id="feeCompareBox" class="info-box" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

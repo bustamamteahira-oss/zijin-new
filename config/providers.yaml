@@ -1,0 +1,29 @@
+providers:
+  policy_notice: "仅接入免费公开可访问数据源，不绕过验证码/登录/付费墙/限流。公开网页接口不具备交易所级SLA，界面如实展示延迟与缺失。"
+  request_timeout_seconds: 4.0
+  polite_min_interval_seconds: 3.0
+  max_retries: 2
+  circuit_breaker_failures: 3
+  circuit_breaker_cooldown_seconds: 120
+  multi_source_conflict_threshold_pct: 0.003
+  staleness_threshold_seconds: 90
+
+  sources:
+    local_archive:
+      enabled: true
+      priority: 1
+      description: "本地已归档 Parquet/CSV 真实历史与导入数据"
+    sina_public:
+      enabled: true
+      priority: 2
+      endpoint_template: "http://hq.sinajs.cn/list=sh601899"
+      description: "新浪财经公开行情快照接口（无SLA，需网络可达时验证）"
+    tencent_public:
+      enabled: true
+      priority: 3
+      endpoint_template: "http://qt.gtimg.cn/q=sh601899"
+      description: "腾讯财经公开行情快照接口（无SLA，需网络可达时验证）"
+    eastmoney_public:
+      enabled: true
+      priority: 4
+      description: "东方财富公开分钟K线接口（已知限制：1分钟仅近期约5个交易日且不复权，不可作为18年历史源）"

@@ -1,0 +1,39 @@
+app_name: "紫金矿业（601899.SH）本地 AI 做T监控与量化研究平台"
+version: "1.0.0"
+deployment:
+  host: "127.0.0.1"          # 强制仅绑定本机回环地址，禁止默认绑定 0.0.0.0
+  port: 8199
+  timezone: "Asia/Shanghai"
+  cloud_upload_enabled: false
+  broker_api_enabled: false  # 严禁连接券商自动报单/撤单接口
+
+target_security:
+  symbol: "601899.SH"
+  name: "紫金矿业"
+  exchange: "SSE"
+  currency: "CNY"
+  lot_size: 100
+  tick_size: 0.01
+  price_limit_pct: 0.10
+
+accounts:
+  locked_base_position_cny: 700000.0   # 70万元长期底仓——绝对锁定，硬隔离
+  strategy_initial_capital_cny: 300000.0
+  strategy_default_cash_cny: 150000.0
+  strategy_default_stock_target_cny: 150000.0
+  strategy_default_ref_cost_price: 24.00
+  strategy_default_estimated_shares: 6250  # 仅作向导参考估算，必须由用户确认实际股数与可卖股数
+  max_single_action_amount_cny: 100000.0   # 单次买入/卖出交易意图汇总上限 100,000 元
+
+resources:
+  max_cpu_workers: 2
+  project_data_budget_gb: 30.0
+  min_free_disk_alert_gb: 5.0
+  ram_batch_rows_limit: 250000
+
+notifications:
+  in_app_enabled: true
+  browser_notification_enabled: true
+  quiet_hours_start: "23:00"
+  quiet_hours_end: "08:00"
+  min_repeat_interval_seconds: 180

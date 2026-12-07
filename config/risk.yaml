@@ -1,0 +1,25 @@
+drawdown_policy:
+  user_max_acceptable_drawdown_pct: 1.00  # 用户声明的最大损失容忍边界 100%（非AI优化目标）
+  warning_levels_pct:
+    - 0.20
+    - 0.40
+    - 0.60
+    - 0.80
+  stop_trading_drawdown_pct: 1.00
+  allow_locked_base_transfer: false       # 严禁任何情况下从70万底仓补足30万策略账户
+
+safety_guards:
+  notice: "以下安全检查阈值为系统默认建议值，非用户授权值；未确认前默认仅警告/降级为WAIT_NO_TRADE，不篡改用户100%最大回撤设定。"
+  user_confirmed: false
+  single_action_max_loss_cny: 3000.0
+  daily_max_loss_cny: 9000.0
+  max_consecutive_losses: 4
+  max_inventory_concentration_pct: 0.85
+  max_quote_staleness_seconds: 90
+  max_multi_source_price_diff_pct: 0.003
+  extreme_1m_volatility_pct: 0.025
+  min_1m_volume_shares: 50000
+  signal_cooldown_seconds: 180
+  signal_ttl_seconds: 120
+  price_deviation_invalidation_pct: 0.004
+  operating_mode: "NORMAL"  # NORMAL | PAUSE_NEW_SIGNALS | OBSERVE_ONLY | REQUIRE_RECONFIRM | STOP_TRADING

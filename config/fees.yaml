@@ -1,0 +1,29 @@
+fee_version: "SSE_2023_08_28_V1"
+effective_date: "2023-08-28"
+source_note: "上交所A股竞价交易经手费0.00341%双向；印花税自2023-08-28起减半按卖出侧0.05%征收；过户费0.001%双向；用户佣金报价万0.85最低5元（净佣/全佣未核验）。"
+
+commission:
+  broker_rate: 0.000085          # 万0.85
+  min_commission_cny: 5.0        # 每次收费事件最低5元
+  both_sides: true
+  commission_mode: "unverified"  # 可选: unverified | net_commission | all_in_commission
+  min_fee_granularity: "per_order" # 可选: per_order | per_fill | per_action
+
+statutory_fees:
+  exchange_handling_fee_rate: 0.0000341  # 经手费 0.00341% 双向
+  regulatory_fee_rate: 0.00002           # 证管费 0.002%（若已含于经手费或全佣则不重复加收）
+  regulatory_fee_included_in_exchange_or_broker: true
+  transfer_fee_rate: 0.00001             # 过户费 0.001% 双向
+  stamp_duty_buy_rate: 0.0               # 买入印花税 0
+  stamp_duty_sell_rate: 0.0005           # 卖出印花税 0.05%
+
+slippage_scenarios:
+  baseline_bp: 2.0      # 基准情景 2bp (研究假设，非实测事实)
+  conservative_bp: 5.0  # 保守情景 5bp
+  stress_bp: 10.0       # 压力情景 10bp
+  default_scenario: "conservative"
+
+market_impact:
+  enabled: true
+  participation_coeff: 0.15
+  volatility_coeff: 0.50

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS LaunchAgent 可选登录自启配置模板（默认不强制修改系统设置）
+  使用方法（可选）：
+  1. 修改 ProgramArguments 中的项目绝对路径
+  2. 复制到 ~/Library/LaunchAgents/com.zijin601899.local.ai.t.platform.plist
+  3. 运行 launchctl load ~/Library/LaunchAgents/com.zijin601899.local.ai.t.platform.plist
+  注意：Mac 睡眠、合盖、关机或断网时无法采集实时行情或推送通知。
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.zijin601899.local.ai.t.platform</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/env</string>
+        <string>bash</string>
+        <string>/Users/your_username/zijin_ai_t_platform/scripts/start_local.sh</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <false/>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>ZIJIN_HOST</key>
+        <string>127.0.0.1</string>
+        <key>ZIJIN_PORT</key>
+        <string>8199</string>
+    </dict>
+</dict>
+</plist>
