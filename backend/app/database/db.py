@@ -1,4 +1,4 @@
-"""SQLite metadata/ledger/experiment database manager."""
+"""SQLite metadata/ledger/experiment database manager with atomic transaction support."""
 import json
 import sqlite3
 from contextlib import contextmanager
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS inventory_lots (
     initial_shares INTEGER NOT NULL,
     remaining_shares INTEGER NOT NULL,
     sold_shares INTEGER NOT NULL DEFAULT 0,
-    manual_sellable_override INTEGER, -- used for initial wizard user-specified sellable shares
+    manual_sellable_override INTEGER,
     unit_cost_cny REAL NOT NULL,
     entry_fees_cny REAL NOT NULL DEFAULT 0.0,
     created_at TEXT NOT NULL
@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS ai_signals (
     decision_time TEXT NOT NULL,
     valid_until TEXT NOT NULL,
     direction TEXT NOT NULL, -- BUY | SELL | WAIT
-    t_category TEXT NOT NULL, -- POSITIVE_T_SELL | POSITIVE_T_REBUY | REVERSE_T_BUY | REVERSE_T_SELL | REDUCE_INV | WAIT_NO_TRADE
+    t_category TEXT NOT NULL,
     suggested_price REAL,
     price_band_low REAL,
     price_band_high REAL,
@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS ai_signals (
     invalidation_condition TEXT,
     data_quality_status TEXT NOT NULL,
     model_version TEXT NOT NULL,
-    user_status TEXT NOT NULL DEFAULT 'PENDING', -- PENDING | ACCEPTED | IGNORED | LATER | EXECUTED | CANCELLED
+    user_status TEXT NOT NULL DEFAULT 'PENDING',
     user_decision_time TEXT,
     raw_snapshot_json TEXT NOT NULL
 );
@@ -106,6 +106,9 @@ CREATE TABLE IF NOT EXISTS manual_fills (
     created_at TEXT NOT NULL
 );
 
+CREATE INDEX IF NOT EXISTS idx_manual_fills_action_id ON manual_fills(action_id);
+CREATE INDEX IF NOT EXISTS idx_manual_fills_signal_id ON manual_fills(signal_id);
+
 CREATE TABLE IF NOT EXISTS provider_health_logs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     provider_name TEXT NOT NULL,
@@ -123,7 +126,7 @@ CREATE TABLE IF NOT EXISTS provider_health_logs (
 CREATE TABLE IF NOT EXISTS experiment_runs (
     exp_id TEXT PRIMARY KEY,
     batch_id TEXT NOT NULL,
-    stage TEXT NOT NULL, -- STAGE_100K | STAGE_10K | STAGE_1K | STAGE_100 | FINAL_NN
+    stage TEXT NOT NULL,
     seed INTEGER NOT NULL,
     params_json TEXT NOT NULL,
     data_range TEXT NOT NULL,
@@ -134,7 +137,7 @@ CREATE TABLE IF NOT EXISTS experiment_runs (
     profit_factor REAL,
     win_rate REAL,
     oos_net_pnl_cny REAL,
-    status TEXT NOT NULL, -- COMPLETED | FAILED | QUEUED | CANCELLED
+    status TEXT NOT NULL,
     runtime_ms REAL,
     error_msg TEXT,
     created_at TEXT NOT NULL
@@ -143,7 +146,7 @@ CREATE TABLE IF NOT EXISTS experiment_runs (
 CREATE TABLE IF NOT EXISTS notifications (
     notif_id TEXT PRIMARY KEY,
     category TEXT NOT NULL,
-    level TEXT NOT NULL, -- INFO | WARNING | CRITICAL
+    level TEXT NOT NULL,
     title TEXT NOT NULL,
     message TEXT NOT NULL,
     is_read INTEGER NOT NULL DEFAULT 0,
@@ -164,7 +167,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 
 
 class DatabaseManager:
-    """Thread-safe SQLite manager with automatic schema initialization."""
+    """Thread-safe SQLite manager with automatic schema initialization and IMMEDIATE transactions."""
 
     def __init__(self, db_path: Optional[Path] = None) -> None:
         self.db_path = Path(db_path) if db_path else DB_PATH
@@ -191,13 +194,28 @@ class DatabaseManager:
 
     @contextmanager
     def connection(self) -> Generator[sqlite3.Connection, None, None]:
-        conn = sqlite3.connect(str(self.db_path))
+        conn = sqlite3.connect(str(self.db_path), timeout=15.0)
         conn.row_factory = sqlite3.Row
         try:
             yield conn
             conn.commit()
         except Exception:
             conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    @contextmanager
+    def immediate_transaction(self) -> Generator[sqlite3.Connection, None, None]:
+        """Acquire a write lock immediately (BEGIN IMMEDIATE) for atomic balance/cap validation."""
+        conn = sqlite3.connect(str(self.db_path), timeout=15.0, isolation_level=None)
+        conn.row_factory = sqlite3.Row
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            yield conn
+            conn.execute("COMMIT")
+        except Exception:
+            conn.execute("ROLLBACK")
             raise
         finally:
             conn.close()
